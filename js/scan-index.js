@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  const temp = typeof module !== 'undefined' && module.exports ? require('./temp-rules.js') : root.RadixTempRules;
+  const temp = typeof module !== 'undefined' && module.exports ? require('./temp-rules.js') : root.TaxDiscTempRules;
   function categoryOf(name) {
     const ext = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '';
     const types = {
@@ -15,11 +15,12 @@
   function indexTree(rootNode) {
     const largeFiles = [], candidates = new Map(), categoryBytes = Object.create(null);
     const tempCategories = temp.rules.map(({ name, icon, color, risk }) => ({ name, icon, color, risk, items: [] }));
-    const stack = [{ node: rootNode, path: rootNode.path || '/' + rootNode.name, inherited: -1 }];
+    const base = rootNode.path || '/' + rootNode.name;
+    const stack = [{ node: rootNode, path: base, inherited: -1 }];
     while (stack.length) {
       const { node, path, inherited } = stack.pop();
       if (node.kind === 'folder') {
-        const matched = inherited >= 0 ? inherited : temp.match(path);
+        const matched = inherited >= 0 ? inherited : temp.match(path, false, base);
         if (inherited < 0 && matched >= 0 && node.size > 0) tempCategories[matched].items.push({ name: node.name, path, size: node.size });
         for (const child of node.children || []) stack.push({ node: child, path: child.path || path.replace(/\/$/, '') + '/' + child.name, inherited: matched });
       } else if (node.kind === 'file') {
@@ -31,7 +32,7 @@
           candidates.get(key).copies.push({ path, mod: node.mod });
         }
         const category = categoryOf(node.name); categoryBytes[category] = (categoryBytes[category] || 0) + node.size;
-        const rule = inherited < 0 ? temp.match(path, true) : -1;
+        const rule = inherited < 0 ? temp.match(path, true, base) : -1;
         if (rule >= 0 && node.size > 0) tempCategories[rule].items.push(item);
       }
     }

@@ -6,7 +6,7 @@ const path = require('node:path');
 const { Worker } = require('node:worker_threads');
 const { StateStore, isWithin } = require('./state-store.cjs');
 const I18n = require('../js/i18n.js');
-const { isTrustedDocumentURL, assertTrustedSender } = require('./security-policy.cjs');
+const { isTrustedDocumentURL, assertTrustedSender, canRunCode } = require('./security-policy.cjs');
 const rendererRoot = path.resolve(__dirname, '..');
 function handle(channel, action) {
   ipcMain.handle(channel, (event, ...args) => {
@@ -188,7 +188,17 @@ handle('path:show', async (_event, targetPath) => {
 });
 
 handle('path:open', async (_event, targetPath) => {
-  return shell.openPath(await allowedPath(targetPath));
+  const target = await allowedPath(targetPath);
+  if (canRunCode(target) && !(await fs.promises.stat(target)).isDirectory()) {
+    const { response } = await dialog.showMessageBox(mainWindow, {
+      type: 'warning', title: 'TaxDisc', noLink: true, defaultId: 0, cancelId: 0,
+      buttons: [I18n.t('Vazgeç'), I18n.t('Yine de Aç')],
+      message: I18n.t('Bu dosya bilgisayarınızda program çalıştırabilir.'),
+      detail: target + '\n\n' + I18n.t('Yalnızca kaynağına güveniyorsanız açın.')
+    });
+    if (response !== 1) return '';
+  }
+  return shell.openPath(target);
 });
 
 handle('dataset:clear', async () => {

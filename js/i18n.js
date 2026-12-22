@@ -46,7 +46,11 @@
     'Ayıklama listesi geçersiz veya çok büyük.': 'The review list is invalid or exceeds 50,000 items.',
     'Liste yalnızca geçerli taramadaki öğeleri içerebilir.': 'The review list can only contain items within the current scan.',
     'Önce bir klasör tarayın.': 'Scan a folder first.',
-    'Lütfen bir klasör veya sürücü seçin.': 'Please choose a folder or drive.'
+    'Lütfen bir klasör veya sürücü seçin.': 'Please choose a folder or drive.',
+    'Bu dosya bilgisayarınızda program çalıştırabilir.': 'This file can run a program on your computer.',
+    'Yalnızca kaynağına güveniyorsanız açın.': 'Open it only if you trust where it came from.',
+    'Yine de Aç': 'Open Anyway',
+    'Vazgeç': 'Cancel'
   });
   let language = 'en';
   try { if (root.localStorage?.getItem('taxdisc.language') === 'tr') language = 'tr'; } catch (_) {}

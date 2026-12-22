@@ -126,3 +126,22 @@ test('a directory replaced by a link after enumeration is skipped', t => {
   });
   const ds=scanPath(root);mock.mock.restore();assert.equal(replaced,true);assert.equal(ds.root.files,0);assert.equal(ds.root.size,0);assert.equal(ds.skippedLinks,1);
 });
+test('taranan kökün üst klasör adı içindekileri aday yapmaz', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'taxdisc-ancestor-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const root = path.join(dir, 'build', 'proje');
+  fs.mkdirSync(path.join(root, 'src'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'node_modules'));
+  fs.writeFileSync(path.join(root, 'src', 'a.js'), 'kaynak');
+  fs.writeFileSync(path.join(root, 'node_modules', 'b.js'), 'paket');
+  const items = scanPath(root).tempCategories.flatMap(category => category.items.map(item => item.path));
+  assert.deepEqual(items, [path.join(root, 'node_modules')]);
+});
+test('kökün altındaki kurallar ve tam yol kuralları çalışmaya devam eder', () => {
+  const profile = 'C:/Users/A/AppData/Local/Google/Chrome/User Data/Default';
+  assert.equal(rules[match(profile + '/Cache', false, profile)].name, 'Tarayıcı Önbellekleri');
+  assert.equal(match('D:\\build\\proje\\src', false, 'D:\\build\\proje'), -1);
+  assert.equal(rules[match('D:\\build\\proje\\dist', false, 'D:\\build\\proje')].name, 'Geliştirici Çıktıları');
+  assert.equal(rules[match('C:\\Windows\\Temp', false, 'C:\\')].name, 'Sistem & Geçici Dosyalar');
+  assert.equal(rules[match('D:/build/proje/x.log', true, 'D:/build/proje')].name, 'Loglar');
+});

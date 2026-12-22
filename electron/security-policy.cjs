@@ -16,4 +16,14 @@ function assertTrustedSender(event, webContents, rendererRoot) {
     throw new Error('Untrusted application request.');
   }
 }
-module.exports = { isTrustedDocumentURL, assertTrustedSender };
+// Çift tıklandığında program, betik veya kurulum başlatan türler.
+const RUNNABLE = new Set(('exe com scr pif cpl msc msi msp mst msix msixbundle appx appxbundle appinstaller application gadget '
+  + 'bat cmd ps1 psm1 psd1 ps1xml psc1 vb vbs vbe js jse ws wsf wsc wsh hta jar jnlp py pyw pyz pl rb sh '
+  + 'lnk url website scf reg inf chm hlp iso img vhd vhdx settingcontent-ms library-ms search-ms diagcab theme themepack desktopthemepackfile '
+  + 'docm dotm xlsm xltm xlam xll pptm potm ppam ppsm sldm accde accdb mde adp slk iqy rdp ade app command desktop').split(' '));
+function canRunCode(target) {
+  // Windows ad sonundaki nokta ve boşlukları yok sayar: "a.exe." yine a.exe açar.
+  const name = path.win32.basename(String(target)).replace(/[. ]+$/, '');
+  return RUNNABLE.has(path.extname(name).slice(1).toLowerCase());
+}
+module.exports = { isTrustedDocumentURL, assertTrustedSender, canRunCode };
