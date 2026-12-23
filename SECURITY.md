@@ -14,8 +14,9 @@ Include the affected version, Windows version, required attacker access, the exp
 
 - TaxDisc runs with the current user's filesystem permissions and does not require administrator privileges.
 - The renderer is sandboxed and context-isolated, with Node integration disabled. A fixed preload bridge binds privileged calls to the maintained local main-frame pages.
-- Popups, webviews, unexpected page navigation, renderer permissions, and renderer HTTP/WebSocket requests are denied. Pages use `script-src 'self'` without inline JavaScript.
-- Opening or revealing a path is an explicit user action and checks both lexical and canonical containment within the current scan root.
+- Popups, webviews, unexpected page navigation, renderer permissions, and every renderer request outside the packaged application files (including HTTP, WebSocket, and network-share URLs) are denied. Pages use `script-src 'self'` without inline JavaScript.
+- Opening or revealing a path is an explicit user action and checks both lexical and canonical containment within the current scan root. Opening anything other than a known document, media, or archive type asks for native confirmation first, with Cancel as the default.
+- Packaged builds disable `ELECTRON_RUN_AS_NODE`, `NODE_OPTIONS`, and `--inspect`, load code only from `app.asar`, and verify its embedded integrity hash.
 - Normal scans read filesystem metadata, not file contents. No scan import endpoint, remote account, analytics, automatic file deletion, or remote updater is implemented.
 - Names and paths are escaped when rendered. CSV cells are quoted and formula-like prefixes are neutralized.
 - Profile JSON is bounded and structurally validated. Review records are bound to a unique scan identity, and successful saves use temporary-file rename.

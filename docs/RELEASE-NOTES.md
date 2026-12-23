@@ -1,3 +1,25 @@
+# TaxDisc 1.2.1
+
+A security and maintenance update. Updating from 1.2.0 is recommended.
+
+## Security
+
+- **Open File** now asks for confirmation before opening programs, scripts, shortcuts, and any other type that is not a known document, media, or archive format. Cancel is the default.
+- Paths that name an NTFS alternate data stream are rejected.
+- The interface can load only the packaged application files. Network-share URLs are now blocked in addition to HTTP and WebSocket requests.
+- Packaged builds can no longer be started as a general-purpose Node.js runtime, and they refuse to start if `app.asar` has been modified.
+- Electron is updated to 45.8.2, and build dependencies with known advisories are updated.
+
+## Fixed
+
+- Folder scans in the browser preview failed because of a leftover internal name. The desktop application was not affected.
+
+## Behavior and limits
+
+TaxDisc does not delete files. Builds are unsigned unless explicitly stated otherwise, so Windows SmartScreen may show a warning. Checksums and build manifests do not replace publisher signatures.
+
+---
+
 # TaxDisc 1.2.0
 
 TaxDisc brings the former local Radix project to a public Windows release with English and Turkish UI support.

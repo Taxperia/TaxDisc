@@ -19,8 +19,8 @@ Download the Windows 64-bit build from [Releases](https://github.com/Taxperia/Ta
 
 | Package | Use |
 | --- | --- |
-| `TaxDisc-1.2.0-x64-setup.exe` | English/Turkish installation wizard and shortcuts |
-| `TaxDisc-1.2.0-x64-portable.exe` | Run without installing |
+| `TaxDisc-1.2.1-x64-setup.exe` | English/Turkish installation wizard and shortcuts |
+| `TaxDisc-1.2.1-x64-portable.exe` | Run without installing |
 | `SHA256SUMS.txt` | SHA-256 checksums for the downloaded executables |
 
 The current distribution is **unsigned** unless the release explicitly states otherwise. A checksum verifies file integrity; it does not authenticate the publisher. Target platforms are Windows 10/11 x64. Windows tests run in CI; an automated application test is not the same as a clean-system installer, upgrade, and uninstall certification.
@@ -47,7 +47,7 @@ The current distribution is **unsigned** unless the release explicitly states ot
 
 ## Privacy and behavior
 
-No analytics, account service, or remote scan upload is implemented. Renderer HTTP/WebSocket requests are blocked. Opening a file explicitly hands it to its default application, which has its own behavior. Scanning a network share uses the operating system's filesystem connection to that share.
+No analytics, account service, or remote scan upload is implemented. Renderer HTTP/WebSocket requests are blocked. Opening a file explicitly hands it to its default application, which has its own behavior; programs, scripts, and unknown file types ask for confirmation first. Scanning a network share uses the operating system's filesystem connection to that share.
 
 The latest scan and review list are saved under `%APPDATA%\taxdisc`. The portable build also uses this profile directory. **Clear Saved Scan** removes application records, not the analyzed files; a cleanup warning is shown if profile files cannot be removed.
 
@@ -90,7 +90,7 @@ The build manifest binds executable hashes to the source-matched ASAR from the s
 
 ## Development and releases
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and the [1.2.0 release notes](docs/RELEASE-NOTES.md). Windows CI validates pull requests with read-only repository permissions. Publication runs only from the trusted `main` branch in this repository after validation; versioned release assets are not silently overwritten.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and the [1.2.1 release notes](docs/RELEASE-NOTES.md). Windows CI validates pull requests with read-only repository permissions. Publication runs only from the trusted `main` branch in this repository after validation; versioned release assets are not silently overwritten.
 
 Security improvements are documented in [SECURITY.md](SECURITY.md). No claim of a complete penetration test or absence of all vulnerabilities is made.
 

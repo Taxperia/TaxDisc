@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  const temp = typeof module !== 'undefined' && module.exports ? require('./temp-rules.js') : root.RadixTempRules;
+  const temp = typeof module !== 'undefined' && module.exports ? require('./temp-rules.js') : root.TaxDiscTempRules;
   function categoryOf(name) {
     const ext = name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toLowerCase() : '';
     const types = {

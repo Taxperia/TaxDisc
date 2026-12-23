@@ -13,3 +13,9 @@ test('browser scans provide large-file, duplicate, category, and temporary index
   assert.equal(ds.largeFiles.length,2);assert.equal(ds.duplicateGroups.length,1);assert.equal(ds.categoryBytes.other,22*MB+10);
   assert.equal(ds.tempCategories.length,1);assert.equal(ds.tempCategories[0].items.length,1);assert.equal(ds.tempCategories[0].items[0].size,10);
 });
+test('the browser build of the index finds the shared temporary-file rules', () => {
+  const vm = require('node:vm'), fs = require('node:fs'), path = require('node:path');
+  const window = {}, context = vm.createContext({ window });
+  for (const name of ['temp-rules.js', 'scan-index.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', name), 'utf8'), context);
+  assert.equal(window.ScanIndex.indexTree({ name: 'Example', kind: 'folder', size: 0, children: [] }).largeFiles.length, 0);
+});

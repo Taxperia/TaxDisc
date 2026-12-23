@@ -6,7 +6,7 @@ const path = require('node:path');
 const { Worker } = require('node:worker_threads');
 const { StateStore, isWithin } = require('./state-store.cjs');
 const I18n = require('../js/i18n.js');
-const { isTrustedDocumentURL, assertTrustedSender } = require('./security-policy.cjs');
+const { isTrustedDocumentURL, assertTrustedSender, isAllowedRequestURL, needsOpenConfirmation, displayName, hasAlternateStream } = require('./security-policy.cjs');
 const rendererRoot = path.resolve(__dirname, '..');
 function handle(channel, action) {
   ipcMain.handle(channel, (event, ...args) => {
@@ -25,7 +25,7 @@ if (process.env.TAXDISC_USER_DATA_DIR) app.setPath('userData', process.env.TAXDI
 
 async function allowedPath(targetPath) {
   const ds = store.load();
-  if (!isWithin(ds.scanRoot, targetPath)) throw new Error(I18n.f('Bu yol geçerli taramanın dışında.'));
+  if (!isWithin(ds.scanRoot, targetPath) || hasAlternateStream(ds.scanRoot, targetPath)) throw new Error(I18n.f('Bu yol geçerli taramanın dışında.'));
   try {
     const [root, target] = await Promise.all([
       fs.promises.realpath(ds.scanRoot), fs.promises.realpath(targetPath)
@@ -124,7 +124,7 @@ function createWindow() {
   mainWindow.webContents.on('will-attach-webview', event => event.preventDefault());
   mainWindow.webContents.session.setPermissionCheckHandler(() => false);
   mainWindow.webContents.session.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
-  mainWindow.webContents.session.webRequest.onBeforeRequest({ urls: ['http://*/*','https://*/*','ws://*/*','wss://*/*'] }, (_details, callback) => callback({ cancel: true }));
+  mainWindow.webContents.session.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !isAllowedRequestURL(details.url, rendererRoot) }));
   mainWindow.webContents.on('render-process-gone', (_event, details) => {
     if (!smokeMode && details.reason !== 'clean-exit') {
       dialog.showMessageBox({ type: 'error', title: 'TaxDisc', message: I18n.f('Arayüz kapandı. Uygulamayı yeniden açın.'), detail: I18n.f('Son tamamlanan tarama bilgisayarınızda saklanır.') });
@@ -188,7 +188,22 @@ handle('path:show', async (_event, targetPath) => {
 });
 
 handle('path:open', async (_event, targetPath) => {
-  return shell.openPath(await allowedPath(targetPath));
+  const target = await allowedPath(targetPath);
+  const stat = await fs.promises.stat(target);
+  if (!stat.isDirectory() && needsOpenConfirmation(target)) {
+    const { response } = await dialog.showMessageBox(mainWindow, {
+      type: 'warning',
+      title: 'TaxDisc',
+      message: I18n.f('Bu dosya açılsın mı?'),
+      detail: displayName(target) + '\n\n' + I18n.f('Bu dosya türü bilgisayarınızda program veya betik çalıştırabilir. Yalnızca güvendiğiniz dosyaları açın.'),
+      buttons: [I18n.f('Vazgeç'), I18n.f('Yine de Aç')],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true
+    });
+    if (response !== 1) return '';
+  }
+  return shell.openPath(target);
 });
 
 handle('dataset:clear', async () => {

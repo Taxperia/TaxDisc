@@ -123,6 +123,19 @@ async function run({ window, store, runScan, cancelScan, root, errors }) {
     }
     // Negative IPC checks do not open external applications.
     assert.equal(await js(`window.taxdiscDesktop.openPath(${JSON.stringify(path.dirname(scanned.scanRoot))}).then(() => false, () => true)`), true);
+    // Stubbed native calls: nothing is really opened during the check.
+    const { dialog, shell } = require('electron');
+    const native = { showMessageBox: dialog.showMessageBox, openPath: shell.openPath };
+    const opened = []; let prompts = 0, response = 0;
+    dialog.showMessageBox = async () => { prompts++; return { response }; };
+    shell.openPath = async target => { opened.push(path.basename(target)); return ''; };
+    try {
+      const open = name => js(`window.taxdiscDesktop.openPath(${JSON.stringify(path.join(scanned.scanRoot, name))})`);
+      await open('video.bin'); assert.equal(prompts, 1); assert.deepEqual(opened, []);
+      response = 1; await open('video.bin'); assert.equal(prompts, 2); assert.deepEqual(opened, ['video.bin']);
+      await open(path.join('Chrome Projects', 'önemli.txt')); await open('Belgeler');
+      assert.equal(prompts, 2); assert.deepEqual(opened, ['video.bin', 'önemli.txt', 'Belgeler']);
+    } finally { Object.assign(dialog, { showMessageBox: native.showMessageBox }); Object.assign(shell, { openPath: native.openPath }); }
     const planBefore = store.loadPlan();
     assert.equal(await js(`window.taxdiscDesktop.savePlan([{path:${JSON.stringify(path.dirname(scanned.scanRoot))},size:1}]).then(() => false, () => true)`), true);
     assert.deepEqual(store.loadPlan(), planBefore);

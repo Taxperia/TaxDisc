@@ -1,6 +1,6 @@
 {
   "name": "taxdisc",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "A local-first Windows disk analyzer with interactive treemaps, large-file discovery, review lists, and English/Turkish support.",
   "main": "electron/main.cjs",
   "author": "Taxperia",
@@ -21,8 +21,8 @@
   },
   "devDependencies": {
     "acorn": "8.15.0",
-    "electron": "45.3.4",
-    "electron-builder": "26.18.0"
+    "electron": "45.8.2",
+    "electron-builder": "26.18.1"
   },
   "build": {
     "appId": "com.taxperia.taxdisc",
@@ -78,7 +78,14 @@
       "artifactName": "TaxDisc-${version}-${arch}-portable.${ext}"
     },
     "electronDist": "node_modules/electron/dist",
-    "afterAllArtifactBuild": "scripts/after-build.cjs"
+    "afterAllArtifactBuild": "scripts/after-build.cjs",
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    }
   },
   "allowScripts": {
     "electron-winstaller@5.4.0": false
@@ -93,5 +100,12 @@
   },
   "bugs": {
     "url": "https://github.com/Taxperia/TaxDisc/issues"
+  },
+  "overrides": {
+    "tar": "8.1.12",
+    "plist": "6.0.1",
+    "minimatch@9": "11.0.22",
+    "minimatch@10": "11.0.22",
+    "semver@7": "7.8.6"
   }
 }
