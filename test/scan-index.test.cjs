@@ -19,3 +19,10 @@ test('the browser build of the index finds the shared temporary-file rules', () 
   for (const name of ['temp-rules.js', 'scan-index.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../js', name), 'utf8'), context);
   assert.equal(window.ScanIndex.indexTree({ name: 'Example', kind: 'folder', size: 0, children: [] }).largeFiles.length, 0);
 });
+test('a parent folder name of the scan root does not mark every file as temporary', () => {
+  const ds = indexTree({ name: 'project', path: '/build/project', kind: 'folder', size: 30, children: [
+    { name: 'src', kind: 'folder', size: 10, children: [{ name: 'a.js', kind: 'file', size: 10, mod: 1 }] },
+    { name: 'dist', kind: 'folder', size: 20, children: [{ name: 'b.js', kind: 'file', size: 20, mod: 1 }] }
+  ] });
+  assert.deepEqual(ds.tempCategories.flatMap(category => category.items.map(item => item.path)), ['/build/project/dist']);
+});

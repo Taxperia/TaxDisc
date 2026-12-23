@@ -19,8 +19,8 @@ Download the Windows 64-bit build from [Releases](https://github.com/Taxperia/Ta
 
 | Package | Use |
 | --- | --- |
-| `TaxDisc-1.2.1-x64-setup.exe` | English/Turkish installation wizard and shortcuts |
-| `TaxDisc-1.2.1-x64-portable.exe` | Run without installing |
+| `TaxDisc-1.2.2-x64-setup.exe` | English/Turkish installation wizard and shortcuts |
+| `TaxDisc-1.2.2-x64-portable.exe` | Run without installing |
 | `SHA256SUMS.txt` | SHA-256 checksums for the downloaded executables |
 
 The current distribution is **unsigned** unless the release explicitly states otherwise. A checksum verifies file integrity; it does not authenticate the publisher. Target platforms are Windows 10/11 x64. Windows tests run in CI; an automated application test is not the same as a clean-system installer, upgrade, and uninstall certification.
@@ -90,7 +90,7 @@ The build manifest binds executable hashes to the source-matched ASAR from the s
 
 ## Development and releases
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and the [1.2.1 release notes](docs/RELEASE-NOTES.md). Windows CI validates pull requests with read-only repository permissions. Publication runs only from the trusted `main` branch in this repository after validation; versioned release assets are not silently overwritten.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and the [1.2.2 release notes](docs/RELEASE-NOTES.md). Windows CI validates pull requests with read-only repository permissions. Publication runs only from the trusted `main` branch in this repository after validation; versioned release assets are not silently overwritten.
 
 Security improvements are documented in [SECURITY.md](SECURITY.md). No claim of a complete penetration test or absence of all vulnerabilities is made.
 

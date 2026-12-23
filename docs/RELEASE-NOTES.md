@@ -1,3 +1,15 @@
+# TaxDisc 1.2.2
+
+## Fixed
+
+- Temporary Files no longer marks an entire scan as a candidate because a parent of the scanned folder is named, for example, `Temp` or `build`. Folder-name rules now apply only below the scanned folder.
+- The Large Files count is fully translated in English.
+- Labels in the details panel no longer break across lines next to long paths.
+
+Scan again to refresh temporary-file results saved by an earlier version.
+
+---
+
 # TaxDisc 1.2.1
 
 A security and maintenance update. Updating from 1.2.0 is recommended.

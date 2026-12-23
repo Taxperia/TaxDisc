@@ -2,6 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const { randomUUID } = require('node:crypto');
 const I18n = require('../js/i18n.js');
 const { rules: TEMP_RULES, match: matchTemp } = require('../js/temp-rules.js');
@@ -60,6 +61,11 @@ function scanPath(rootPath, options = {}) {
     items: []
   }));
 
+  // Klasör adı kuralları yalnızca taranan kökün altına uygulanır; aksi halde
+  // D:\\build\\proje gibi bir kökteki bütün dosyalar aday görünür.
+  const isSystemTemp = resolvedRoot.toLowerCase() === path.resolve(os.tmpdir()).toLowerCase();
+  const tempRuleOf = (target, isFile) => matchTemp(target, isFile, isSystemTemp ? '' : resolvedRoot);
+
   function progress(currentPath, force = false) {
     const now = Date.now();
     if (!force && now - lastProgressAt < 120) return;
@@ -80,7 +86,7 @@ function scanPath(rootPath, options = {}) {
     // Child paths can be reconstructed from the root. Avoiding a full path on
     // every node keeps million-entry scan files at a manageable size.
     if (includePath) node.path = folderPath;
-    const matchedTempRule = matchTemp(folderPath);
+    const matchedTempRule = tempRuleOf(folderPath);
     const effectiveTempRule = inheritedTempRule >= 0 ? inheritedTempRule : matchedTempRule;
     const isTempRoot = inheritedTempRule < 0 && matchedTempRule >= 0;
 
@@ -143,7 +149,7 @@ function scanPath(rootPath, options = {}) {
           const stat = actual;
           const size = Number(stat.size) || 0;
           const mod = stat.mtimeMs;
-          const fileTempRule = effectiveTempRule < 0 ? matchTemp(entryPath, true) : -1;
+          const fileTempRule = effectiveTempRule < 0 ? tempRuleOf(entryPath, true) : -1;
           if (fileTempRule >= 0 && size > 0) {
             tempCategories[fileTempRule].items.push({ name: entry.name, path: entryPath, size });
           }

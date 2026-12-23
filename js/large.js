@@ -170,7 +170,7 @@ App.whenReady(function () {
     const list = filtered();
     renderTop(list);
     renderTable(list);
-    $('#large-count').textContent = list.length ? App.fmtCount(list.length) + I18n.f(' dosya listeleniyor') : I18n.f('sonuç yok');
+    $('#large-count').textContent = list.length ? I18n.count(list.length, 'file') + I18n.f(' listeleniyor') : I18n.f('sonuç yok');
   }
 
   /* Başlat */
